@@ -1,0 +1,17 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# EyeGuard generated/local files
+backend/data/
+backend/*.pdf
+*.keras
+__pycache__/
+*.pyc
+.dart_tool/
+

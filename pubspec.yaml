@@ -1,0 +1,35 @@
+name: eyeguard_ai
+description: AI-Powered Eye Disease Detection System built with Flutter and Material 3.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  google_fonts: ^6.1.0
+  intl: ^0.19.0
+  fl_chart: ^0.68.0
+  flutter_launcher_icons: ^0.14.4
+  image_picker: ^1.2.3
+  http: ^1.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/images/eyeguard_logo.png"
+  adaptive_icon_background: "#061A17"
+  adaptive_icon_foreground: "assets/images/eyeguard_logo.png"
