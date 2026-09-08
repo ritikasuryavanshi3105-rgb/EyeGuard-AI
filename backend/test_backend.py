@@ -1,9 +1,25 @@
+import os
+import io
 import requests
 import json
 from pathlib import Path
+from PIL import Image, ImageDraw
 
-BASE_URL = "http://127.0.0.1:8000"
-TEST_IMG_DIR = Path(r"c:\Users\ritik\EyeGuard_App\eyeguard_ai_model\data\test")
+BASE_DIR = Path(__file__).resolve().parent
+BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8001")
+
+
+def _get_or_create_test_image_bytes() -> tuple[str, bytes]:
+    """Provides test image bytes using synthetic fundus image or local image."""
+    img = Image.new("RGB", (224, 224), color=(20, 10, 10))
+    draw = ImageDraw.Draw(img)
+    draw.ellipse([20, 20, 204, 204], fill=(180, 70, 30))
+    draw.ellipse([150, 90, 180, 120], fill=(255, 230, 140))
+    draw.ellipse([90, 100, 120, 130], fill=(120, 40, 20))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=90)
+    return "test_fundus.jpg", buf.getvalue()
+
 
 def test_health():
     print("\n--- 1. Testing GET / (Health Check) ---")
@@ -16,18 +32,12 @@ def test_health():
     assert data["model_loaded"] is True
     print("[OK] Health check PASSED")
 
+
 def test_predict():
     print("\n--- 2. Testing POST /predict (Real Inference & Grad-CAM) ---")
-    # Grab a sample test image
-    test_images = list(TEST_IMG_DIR.glob("*/*.*"))
-    if not test_images:
-        raise FileNotFoundError("No test images found in data/test")
-    test_img = test_images[0]
-    print(f"Using test image: {test_img}")
-
-    with open(test_img, "rb") as f:
-        files = {"file": (test_img.name, f, "image/jpeg")}
-        resp = requests.post(f"{BASE_URL}/predict?generate_gradcam=true", files=files)
+    filename, img_bytes = _get_or_create_test_image_bytes()
+    files = {"file": (filename, img_bytes, "image/jpeg")}
+    resp = requests.post(f"{BASE_URL}/predict?generate_gradcam=true", files=files)
 
     print(f"Status Code: {resp.status_code}")
     data = resp.json()
@@ -84,7 +94,7 @@ def test_pdf_report(scan_result):
     assert len(resp.content) > 1000
     
     # Save a sample PDF for verification
-    out_pdf = Path(r"c:\Users\ritik\EyeGuard_App\eyeguard-ai\backend\test_report_sample.pdf")
+    out_pdf = BASE_DIR / "test_report_sample.pdf"
     out_pdf.write_bytes(resp.content)
     print(f"Saved sample PDF to: {out_pdf}")
     print("[OK] PDF generation PASSED")

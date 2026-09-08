@@ -9,10 +9,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from model_service import ModelService, CLASS_NAMES
-from pdf_service import PDFReportService
-from chat_service import AIChatService
-from history_service import HistoryService
+from backend.model_service import ModelService, CLASS_NAMES
+from backend.pdf_service import PDFReportService
+from backend.chat_service import AIChatService
+from backend.history_service import HistoryService
 
 # ============================================================
 # FASTAPI APPLICATION SETUP
@@ -62,6 +62,12 @@ class ScanHistoryItem(BaseModel):
     foods_to_eat: List[str] = []
     foods_to_avoid: List[str] = []
     lifestyle_tips: List[str] = []
+    condition_overview: Optional[str] = None
+    symptoms: List[str] = []
+    risk_factors: List[str] = []
+    gradcam_explanation: Optional[str] = None
+    next_steps: List[str] = []
+    recommended_specialists: List[Dict[str, Any]] = []
 
 
 # ============================================================
@@ -119,6 +125,12 @@ async def predict_retina(
             "foods_to_eat": result["foods_to_eat"],
             "foods_to_avoid": result["foods_to_avoid"],
             "lifestyle_tips": result["lifestyle_tips"],
+            "condition_overview": result.get("condition_overview"),
+            "symptoms": result.get("symptoms", []),
+            "risk_factors": result.get("risk_factors", []),
+            "gradcam_explanation": result.get("gradcam_explanation"),
+            "next_steps": result.get("next_steps", []),
+            "recommended_specialists": result.get("recommended_specialists", []),
         }
         HistoryService.add_scan(history_entry)
 
@@ -234,4 +246,4 @@ async def get_pdf_by_scan_id(
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("backend.main:app", host="0.0.0.0", port=8000, reload=True)

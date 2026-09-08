@@ -277,55 +277,6 @@ class _PredictionScreenState extends State<PredictionScreen> {
             ),
             const SizedBox(height: 16),
 
-            // Class Probabilities Breakdown (if available)
-            if (scanResult.classProbabilities != null &&
-                scanResult.classProbabilities!.isNotEmpty) ...[
-              CustomCard(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'All Pathology Probabilities',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    ...scanResult.classProbabilities!.entries.map((entry) {
-                      final isTop = entry.value >= scanResult.confidencePercentage - 0.1;
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 3.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              entry.key,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: isTop ? FontWeight.bold : FontWeight.normal,
-                                color: isTop ? AppConstants.primaryColor : Colors.grey.shade800,
-                              ),
-                            ),
-                            Text(
-                              '${entry.value.toStringAsFixed(1)}%',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: isTop ? FontWeight.bold : FontWeight.w500,
-                                color: isTop ? AppConstants.primaryColor : Colors.grey.shade700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-
             // Action Buttons
             CustomButton(
               text: 'View Medical Report',

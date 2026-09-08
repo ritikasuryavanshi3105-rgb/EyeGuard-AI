@@ -10,7 +10,6 @@ coverage/
 # EyeGuard generated/local files
 backend/data/
 backend/*.pdf
-*.keras
 __pycache__/
 *.pyc
 .dart_tool/
@@ -18,3 +17,4 @@ __pycache__/
 
 .flutter-plugins-dependencies
 .idea/
+

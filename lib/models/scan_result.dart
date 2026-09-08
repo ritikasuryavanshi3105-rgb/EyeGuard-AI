@@ -6,6 +6,51 @@ enum DiseaseSeverity {
   severe,
 }
 
+/// Model representing a verified real eye hospital & specialist department
+class HospitalSpecialist {
+  final String name;
+  final String department;
+  final String city;
+  final String location;
+  final String helpline;
+  final String website;
+  final String description;
+
+  const HospitalSpecialist({
+    required this.name,
+    required this.department,
+    required this.city,
+    required this.location,
+    required this.helpline,
+    required this.website,
+    required this.description,
+  });
+
+  factory HospitalSpecialist.fromJson(Map<String, dynamic> json) {
+    return HospitalSpecialist(
+      name: json['name']?.toString() ?? '',
+      department: json['department']?.toString() ?? 'Ophthalmic Department',
+      city: json['city']?.toString() ?? '',
+      location: json['location']?.toString() ?? '',
+      helpline: json['helpline']?.toString() ?? '',
+      website: json['website']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'department': department,
+      'city': city,
+      'location': location,
+      'helpline': helpline,
+      'website': website,
+      'description': description,
+    };
+  }
+}
+
 /// Model representing an Eye Scan AI Prediction Result
 class ScanResult {
   final String id;
@@ -22,6 +67,12 @@ class ScanResult {
   final List<String> foodsToEat;
   final List<String> foodsToAvoid;
   final List<String> lifestyleTips;
+  final String? conditionOverview;
+  final List<String> symptoms;
+  final List<String> riskFactors;
+  final String? gradcamExplanation;
+  final List<String> nextSteps;
+  final List<HospitalSpecialist> recommendedSpecialists;
 
   ScanResult({
     required this.id,
@@ -38,6 +89,12 @@ class ScanResult {
     required this.foodsToEat,
     required this.foodsToAvoid,
     required this.lifestyleTips,
+    this.conditionOverview,
+    this.symptoms = const [],
+    this.riskFactors = const [],
+    this.gradcamExplanation,
+    this.nextSteps = const [],
+    this.recommendedSpecialists = const [],
   });
 
   String get severityLabel {
@@ -61,6 +118,14 @@ class ScanResult {
       (json['class_probabilities'] as Map).forEach((key, value) {
         probs![key.toString()] = (value as num).toDouble();
       });
+    }
+
+    // Parse specialists list
+    List<HospitalSpecialist> specialists = [];
+    if (json['recommended_specialists'] is List) {
+      specialists = (json['recommended_specialists'] as List)
+          .map((item) => HospitalSpecialist.fromJson(Map<String, dynamic>.from(item as Map)))
+          .toList();
     }
 
     return ScanResult(
@@ -93,6 +158,18 @@ class ScanResult {
       lifestyleTips: List<String>.from(
         (json['lifestyle_tips'] as List?)?.map((e) => e.toString()) ?? [],
       ),
+      conditionOverview: json['condition_overview']?.toString(),
+      symptoms: List<String>.from(
+        (json['symptoms'] as List?)?.map((e) => e.toString()) ?? [],
+      ),
+      riskFactors: List<String>.from(
+        (json['risk_factors'] as List?)?.map((e) => e.toString()) ?? [],
+      ),
+      gradcamExplanation: json['gradcam_explanation']?.toString(),
+      nextSteps: List<String>.from(
+        (json['next_steps'] as List?)?.map((e) => e.toString()) ?? [],
+      ),
+      recommendedSpecialists: specialists,
     );
   }
 
@@ -113,6 +190,12 @@ class ScanResult {
       'foods_to_eat': foodsToEat,
       'foods_to_avoid': foodsToAvoid,
       'lifestyle_tips': lifestyleTips,
+      'condition_overview': conditionOverview,
+      'symptoms': symptoms,
+      'risk_factors': riskFactors,
+      'gradcam_explanation': gradcamExplanation,
+      'next_steps': nextSteps,
+      'recommended_specialists': recommendedSpecialists.map((s) => s.toJson()).toList(),
     };
   }
 }
