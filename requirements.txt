@@ -31,7 +31,6 @@ flatbuffers==25.12.19
 gast==0.7.0
 google-pasta==0.2.0
 grpcio==1.78.0
-grpcio-status==1.71.2
 libclang==18.1.1
 ml_dtypes==0.5.4
 namex==0.1.0
